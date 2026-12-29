@@ -677,7 +677,7 @@
       padding: 0.55svh 1.15vw;
       font-size: clamp(0.88rem, 1.95svh, 1.2rem);
       line-height: 1.15;
-      max-width: 280px;
+      max-width: 310px;
       text-align: center;
       white-space: nowrap;
       overflow: hidden;
@@ -712,25 +712,20 @@
     }
     .marquee-viewport {
       width: 100%;
-      overflow-x: auto;
-      overflow-y: hidden;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
+      overflow: hidden;
       padding: 17svh 0 0;
+      touch-action: pan-y;
     }
-    .marquee-viewport::-webkit-scrollbar { display: none; }
     .marquee-track {
       display: flex;
       align-items: flex-end;
       width: max-content;
-      gap: clamp(1.4rem, 3.2vw, 3.4rem);
-      padding: 0 3vw;
-      animation: marquee 78s linear infinite;
+      gap: 0;
+      padding: 0;
+      will-change: transform;
     }
-    .marquee-viewport:hover .marquee-track,
-    .marquee-viewport:focus-within .marquee-track,
-    .marquee-track.paused {
-      animation-play-state: paused;
+    .marquee-track .stick-art {
+      margin-right: clamp(1.4rem, 3.2vw, 3.4rem);
     }
     .stick-art.stagger-a { transform: translateY(-6svh); }
     .stick-art.stagger-b { transform: translateY(-1svh); }
@@ -1734,7 +1729,7 @@
         return 'added';
       };
 
-      /* ── 7. Act 2: Infinite Popsicle-Stick Marquee Gallery ──────────── */
+      /* ── 7. Act 2: True Infinite-Loop Popsicle-Stick Marquee ────────── */
       const track = document.getElementById('marquee-track');
       const viewport = document.getElementById('marquee-viewport');
       const staggerCls = ['stagger-a', 'stagger-b', 'stagger-c'];
@@ -1747,24 +1742,98 @@
           </div>
           <span class="stick-caption solid-box">${w.title}</span>
         </button>`;
-      // Duplicate list once for seamless -50% marquee loop
+      // Two exact identical halves (each card carries its own margin-right gap) -> exact 50% seamless loop
       track.innerHTML = WORKS.map(buildStickCard).join('') + WORKS.map((w, i) => buildStickCard(w, i + WORKS.length)).join('');
+
+      let mqOffset = 0;
+      let mqHalf = 0;
+      let mqVel = 0;
+      let mqPaused = reduced;
+      let mqHover = false;
+      let mqDrag = null;
+      let mqMoved = false;
+
+      const measureHalf = () => {
+        const half = track.scrollWidth / 2;
+        if (half > 100) mqHalf = half;
+      };
+      const wrapOffset = () => {
+        if (mqHalf <= 0) return;
+        mqOffset = ((mqOffset % mqHalf) + mqHalf) % mqHalf;
+      };
+      const applyMarquee = () => {
+        track.style.transform = `translate3d(${-mqOffset.toFixed(2)}px, 0, 0)`;
+      };
+
+      let lastMqTime = performance.now();
+      const mqTick = (now) => {
+        const dt = Math.min(0.05, (now - lastMqTime) / 1000);
+        lastMqTime = now;
+        if (currentAct === 2 && entered) {
+          if (mqHalf <= 0) measureHalf();
+          if (!mqPaused && !mqHover && !mqDrag) {
+            mqOffset += 52 * dt;
+          }
+          if (Math.abs(mqVel) > 0.5) {
+            mqOffset += mqVel * dt;
+            mqVel *= Math.pow(0.08, dt);
+          } else {
+            mqVel = 0;
+          }
+          wrapOffset();
+          applyMarquee();
+        }
+        requestAnimationFrame(mqTick);
+      };
+      requestAnimationFrame(mqTick);
+      window.addEventListener('resize', () => { mqHalf = 0; if (currentAct === 2) measureHalf(); }, { passive: true });
+
+      viewport.addEventListener('pointerenter', () => { mqHover = true; });
+      viewport.addEventListener('pointerleave', () => { mqHover = false; mqDrag = null; });
+      viewport.addEventListener('wheel', e => {
+        if (currentAct !== 2) return;
+        e.preventDefault();
+        if (mqHalf <= 0) measureHalf();
+        mqOffset += (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * 1.15;
+        wrapOffset();
+        applyMarquee();
+      }, { passive: false });
+
+      viewport.addEventListener('pointerdown', e => {
+        mqDrag = { x: e.clientX, startOffset: mqOffset };
+        mqMoved = false;
+      });
+      viewport.addEventListener('pointermove', e => {
+        if (!mqDrag) return;
+        const dx = e.clientX - mqDrag.x;
+        if (Math.abs(dx) > 6) mqMoved = true;
+        if (mqHalf <= 0) measureHalf();
+        mqOffset = mqDrag.startOffset - dx;
+        wrapOffset();
+        applyMarquee();
+      });
+      const endMqDrag = () => { mqDrag = null; };
+      viewport.addEventListener('pointerup', endMqDrag);
+      viewport.addEventListener('pointercancel', endMqDrag);
+
       track.addEventListener('click', e => {
+        if (mqMoved) { mqMoved = false; return; }
         const card = e.target.closest('[data-work-idx]');
         if (card) { playClick(); openLightbox(Number(card.dataset.workIdx)); }
       });
 
       const mqToggle = document.getElementById('mq-toggle');
-      let mqPaused = false;
+      if (reduced) { mqToggle.textContent = 'Play'; mqToggle.setAttribute('aria-pressed', 'true'); }
       mqToggle.addEventListener('click', () => {
         mqPaused = !mqPaused;
-        track.classList.toggle('paused', mqPaused);
         mqToggle.textContent = mqPaused ? 'Play' : 'Pause';
         mqToggle.setAttribute('aria-pressed', String(mqPaused));
         playClick();
       });
-      document.getElementById('mq-prev').addEventListener('click', () => { viewport.scrollBy({ left: -340, behavior: 'smooth' }); playClick(); });
-      document.getElementById('mq-next').addEventListener('click', () => { viewport.scrollBy({ left: 340, behavior: 'smooth' }); playClick(); });
+      document.getElementById('mq-prev').addEventListener('click', () => { mqVel -= 950; playClick(); });
+      document.getElementById('mq-next').addEventListener('click', () => { mqVel += 950; playClick(); });
+      // Expose helper for wrap check
+      window.__mqWrapTest = (delta) => { if (mqHalf <= 0) measureHalf(); mqOffset += delta; wrapOffset(); applyMarquee(); return { mqOffset, mqHalf }; };
 
       /* ── 8. Lightbox Viewer ─────────────────────────────────────────── */
       const lb = document.getElementById('lightbox');
