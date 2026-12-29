@@ -725,7 +725,7 @@
       width: max-content;
       gap: clamp(1.4rem, 3.2vw, 3.4rem);
       padding: 0 3vw;
-      animation: marquee 78s linear infinite;
+      animation: marquee 42s linear infinite;
     }
     .marquee-viewport:hover .marquee-track,
     .marquee-viewport:focus-within .marquee-track,
@@ -1034,19 +1034,19 @@
       <section class="act active" id="act-1" data-act="1" aria-label="Stage Intro">
         <div class="act1-grid">
           <div class="act1-feature">
-            <button type="button" class="stick-art" id="act1-featured-btn" aria-label="Open featured piece in gallery">
+            <button type="button" class="stick-art" id="act1-featured-btn" aria-label="Open featured drawing">
               <img class="stick-wood" src="assets/sketchbook/stage/popsicle.webp" alt="">
               <div class="ornate-frame portrait">
                 <img class="frame-bg" src="assets/sketchbook/frames/frame1.webp" alt="">
-                <img class="art-img" src="thumbs/creative-C_qlkgEIG26.jpg" alt="Featured monochrome portrait and typography study">
+                <img class="art-img" src="assets/sketchbook/drawings/drawing-01-DBdCZkaSovu.webp" alt="Red Halo &amp; Sharks — original ink drawing by Sharvin Tejasvi">
               </div>
-              <span class="stick-caption solid-box">Type &amp; Portrait Study</span>
+              <span class="stick-caption solid-box">Red Halo &amp; Sharks</span>
             </button>
           </div>
           <div class="act1-signs">
             <div class="hang-wrap solid-box sign-title">Sharvin&rsquo;s<br>Sketchbook</div>
             <div class="hang-wrap solid-box sign-note" style="animation-delay: -1.6s;">
-              Studies, framed prints, raw experiments &amp; a live graphite pad &mdash; step through the curtains and collect up to 4 stamps for your menu tray.
+              Original ink, pencil &amp; charcoal drawings from @sharvin.tejasvi &mdash; step through the curtains, inspect each piece, or draw right on the pad.
             </div>
             <div class="act1-cta-row">
               <button type="button" class="dash-box stage-btn" id="enter-gallery-btn">Enter Gallery &rarr;</button>
@@ -1101,7 +1101,9 @@
             <p>Every frame in this archive comes straight from Sharvin Tejasvi&rsquo;s shoots, posters, and late-night experiments &mdash; curated as a tactile sketchbook before the pixels settle.</p>
           </div>
           <div class="act4-actions">
-            <a class="dash-box stage-btn" href="mailto:mittalkshitiz13@gmail.com?subject=Illustration%20%26%20Sketchbook%20Inquiry">Email Sharvin &rarr;</a>
+            <a class="dash-box stage-btn" href="https://www.instagram.com/stories/highlights/18001533725304775/" target="_blank" rel="noopener">Drawings Highlight &#8599;</a>
+            <a class="dash-box thin stage-btn" href="https://www.instagram.com/sharvin.tejasvi/" target="_blank" rel="noopener">@sharvin.tejasvi &#8599;</a>
+            <a class="dash-box thin stage-btn" href="mailto:mittalkshitiz13@gmail.com?subject=Illustration%20%26%20Sketchbook%20Inquiry">Email Sharvin &rarr;</a>
             <button type="button" class="dash-box thin stage-btn" id="replay-curtain-btn">Replay curtain</button>
             <a class="dash-box thin stage-btn" href="https://szg-zone.github.io/x1rvin/#index">&larr; All Work</a>
           </div>
@@ -1223,60 +1225,93 @@
       const STORAGE_FONT = 'sketchbook_readable_v1';
       const STORAGE_INV = 'sketchbook_inventory_v1';
 
-      /* ── 1. Verified Artwork Dataset (20 real local thumbs!) ────────── */
-      const VERIFIED_KEYS = [
-        { k: 'creative-C_qlkgEIG26', cat: 'Portrait + Type', shape: 'portrait', frame: 'frame1.webp' },
-        { k: 'creative-C6RGxBroJ7Q', cat: 'Editorial', shape: 'portrait', frame: 'frame2.webp' },
-        { k: 'creative-C5gN_f3Ic1X', cat: 'Colour Study', shape: 'portrait', frame: 'frame5.webp' },
-        { k: 'creative-C5TFXY8oQWS', cat: 'Location', shape: 'square', frame: 'frame3.webp' },
-        { k: 'creative-C4vhYPzI90R', cat: 'Still Frame', shape: 'portrait', frame: 'frame1.webp' },
-        { k: 'creative-C4lN4PvItCU', cat: 'Group Study', shape: 'square', frame: 'frame6.webp' },
-        { k: 'creative-CteFPLbJkn1', cat: 'Poem + Frame', shape: 'portrait', frame: 'frame2.webp' },
-        { k: 'creative-C5qoX3ro17z', cat: 'Character', shape: 'portrait', frame: 'frame5.webp' },
-        { k: 'creative-C8E35KgIdot', cat: 'Campaign', shape: 'portrait', frame: 'frame1.webp' },
-        { k: 'creative-C8PbwdkIpWc', cat: 'RGB Study', shape: 'square', frame: 'frame3.webp' },
-        { k: 'creative-C9YCibco3Xz', cat: 'Contrast', shape: 'portrait', frame: 'frame2.webp' },
-        { k: 'creative-C9z1b4DoIrj', cat: 'Concept', shape: 'land', frame: 'frame4.webp' },
-        { k: 'yearbook-2025', cat: 'Yearbook', shape: 'portrait', frame: 'frame5.webp' },
-        { k: 'yearbook-2024', cat: 'Yearbook', shape: 'portrait', frame: 'frame1.webp' },
-        { k: 'sharpz-movember', cat: 'Event Frame', shape: 'square', frame: 'frame6.webp' },
-        { k: 'hrzn-popup', cat: 'Pop-up', shape: 'portrait', frame: 'frame2.webp' },
-        { k: 'adi-sony-wedding', cat: 'Story', shape: 'portrait', frame: 'frame5.webp' },
-        { k: 'bearmount', cat: 'Lookbook', shape: 'square', frame: 'frame3.webp' },
-        { k: 'canopy', cat: 'Brand', shape: 'portrait', frame: 'frame1.webp' },
-        { k: 'park-street-bistro', cat: 'Bistro', shape: 'portrait', frame: 'frame2.webp' }
+      /* ── 1. Original Drawings Dataset (@sharvin.tejasvi) ────────────── */
+      const WORKS = [
+        {
+          idx: 0,
+          key: 'ig-DBdCZkaSovu',
+          title: 'Red Halo & Sharks',
+          desc: 'Ink and red pen drawing from @sharvin.tejasvi (Oct 2024).',
+          url: 'https://www.instagram.com/sharvin.tejasvi/p/DBdCZkaSovu/',
+          via: 'Instagram · @sharvin.tejasvi',
+          cat: 'Ink + Red Pen',
+          shape: 'portrait',
+          frame: 'assets/sketchbook/frames/frame1.webp',
+          src: 'assets/sketchbook/drawings/drawing-01-DBdCZkaSovu.webp'
+        },
+        {
+          idx: 1,
+          key: 'ig-DD4oViJtEKh',
+          title: 'Hollow Stare',
+          desc: 'Raw ballpoint scribble study from @sharvin.tejasvi (Dec 2024).',
+          url: 'https://www.instagram.com/sharvin.tejasvi/p/DD4oViJtEKh/',
+          via: 'Instagram · @sharvin.tejasvi',
+          cat: 'Ballpoint Ink',
+          shape: 'land',
+          frame: 'assets/sketchbook/frames/frame4.webp',
+          src: 'assets/sketchbook/drawings/drawing-02-DD4oViJtEKh.webp'
+        },
+        {
+          idx: 2,
+          key: 'ig-DDmJ4YPt6v4',
+          title: 'Night Cat',
+          desc: 'Charcoal & white-eye figure study from @sharvin.tejasvi (Dec 2024).',
+          url: 'https://www.instagram.com/sharvin.tejasvi/p/DDmJ4YPt6v4/',
+          via: 'Instagram · @sharvin.tejasvi',
+          cat: 'Charcoal',
+          shape: 'portrait',
+          frame: 'assets/sketchbook/frames/frame2.webp',
+          src: 'assets/sketchbook/drawings/drawing-03-DDmJ4YPt6v4.webp'
+        },
+        {
+          idx: 3,
+          key: 'ig-C9H7l01Jg9D',
+          title: 'Table for One',
+          desc: 'Fine graphite character sketch from @sharvin.tejasvi (Jul 2024).',
+          url: 'https://www.instagram.com/sharvin.tejasvi/p/C9H7l01Jg9D/',
+          via: 'Instagram · @sharvin.tejasvi',
+          cat: 'Graphite Sketch',
+          shape: 'portrait',
+          frame: 'assets/sketchbook/frames/frame5.webp',
+          src: 'assets/sketchbook/drawings/drawing-04-C9H7l01Jg9D.webp'
+        },
+        {
+          idx: 4,
+          key: 'ig-C_uwar6JAFs',
+          title: 'Webhead Profile',
+          desc: 'Clean black ink and marker study from @sharvin.tejasvi (Sep 2024).',
+          url: 'https://www.instagram.com/sharvin.tejasvi/p/C_uwar6JAFs/',
+          via: 'Instagram · @sharvin.tejasvi',
+          cat: 'Ink & Marker',
+          shape: 'square',
+          frame: 'assets/sketchbook/frames/frame3.webp',
+          src: 'assets/sketchbook/drawings/drawing-05-C_uwar6JAFs.webp'
+        },
+        {
+          idx: 5,
+          key: 'ig-C60Jj8Gvt_Q',
+          title: 'When I Looked in Your Eyes',
+          desc: 'Pencil eyes and handwritten lyric note from @sharvin.tejasvi (May 2024).',
+          url: 'https://www.instagram.com/sharvin.tejasvi/p/C60Jj8Gvt_Q/',
+          via: 'Instagram · @sharvin.tejasvi',
+          cat: 'Pencil & Lyric',
+          shape: 'square',
+          frame: 'assets/sketchbook/frames/frame6.webp',
+          src: 'assets/sketchbook/drawings/drawing-06-C60Jj8Gvt_Q.webp'
+        },
+        {
+          idx: 6,
+          key: 'ig-C6gVXu1ITiD',
+          title: 'Horned Rhino Study',
+          desc: 'Detailed signed graphite portrait from @sharvin.tejasvi (May 2024).',
+          url: 'https://www.instagram.com/sharvin.tejasvi/p/C6gVXu1ITiD/',
+          via: 'Instagram · @sharvin.tejasvi',
+          cat: 'Graphite Shading',
+          shape: 'square',
+          frame: 'assets/sketchbook/frames/frame3.webp',
+          src: 'assets/sketchbook/drawings/drawing-07-C6gVXu1ITiD.webp'
+        }
       ];
-
-      const dataMap = new Map();
-      (typeof S !== 'undefined' ? S : []).forEach(([, , list]) => {
-        (list || []).forEach(row => {
-          if (row && row[5]) {
-            dataMap.set(row[5], {
-              title: row[1],
-              desc: row[2] || '',
-              url: row[4] || '#',
-              via: row[6] || '',
-              thumb: row[5]
-            });
-          }
-        });
-      });
-
-      const WORKS = VERIFIED_KEYS.map((meta, idx) => {
-        const d = dataMap.get(meta.k) || { title: meta.k, desc: '', url: '#', via: 'Sharvin Archive', thumb: meta.k };
-        return {
-          idx,
-          key: meta.k,
-          title: d.title,
-          desc: d.desc || 'Selected visual study from Sharvin Tejasvi’s portfolio archive.',
-          url: d.url,
-          via: d.via,
-          cat: meta.cat,
-          shape: meta.shape,
-          frame: `assets/sketchbook/frames/${meta.frame}`,
-          src: `thumbs/${meta.k}.jpg`
-        };
-      });
 
       /* ── 2. Subtle Web Audio Paper/Click SFX ────────────────────────── */
       let soundOn = false;
@@ -1576,7 +1611,7 @@
           <img class="stick-wood" src="assets/sketchbook/stage/popsicle.webp" alt="">
           <div class="ornate-frame ${w.shape}">
             <img class="frame-bg" src="${w.frame}" alt="">
-            <img class="art-img" src="${w.src}" alt="${w.title.replace(/"/g, '&quot;')}" loading="lazy">
+            <img class="art-img" src="${w.src}" alt="${w.title.replace(/"/g, '&quot;')}">
           </div>
           <span class="stick-caption solid-box">${w.title}</span>
         </button>`;
