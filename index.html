@@ -1,0 +1,1809 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Illustrations &amp; Sketchbook &middot; Sharvin</title>
+  <style>
+    @font-face {
+      font-family: "scribbler";
+      src: url("assets/sketchbook/fonts/Scribbler.woff2") format("woff2");
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Comic Neue";
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url("assets/sketchbook/fonts/comic-neue-400.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Comic Neue";
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url("assets/sketchbook/fonts/comic-neue-700.woff2") format("woff2");
+    }
+
+    :root {
+      --font-hand: "scribbler", "Comic Neue", Georgia, serif;
+      --font-readable: "Comic Neue", system-ui, -apple-system, sans-serif;
+      --cursor: image-set(url("assets/sketchbook/stage/cursor2.png") 1x, url("assets/sketchbook/stage/cursor2@2x.png") 2x);
+      --cursor-pointer: image-set(url("assets/sketchbook/stage/cursor2-pointer.png") 1x, url("assets/sketchbook/stage/cursor2-pointer@2x.png") 2x);
+      --cursor-locked: image-set(url("assets/sketchbook/stage/cursor2-locked.png") 1x, url("assets/sketchbook/stage/cursor2-locked@2x.png") 2x);
+      --slot: 18svh;
+      --slot-gap: 1.3vw;
+      --ink: #111110;
+      --paper: #fff;
+      --muted: rgba(17, 17, 16, 0.56);
+    }
+
+    @media (orientation: portrait) {
+      :root { --slot: 19vw; --slot-gap: 2.2vw; }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-hand);
+    }
+
+    html.readable-font *, html.readable-font .scribbler {
+      font-family: var(--font-readable);
+    }
+    .font-sample-hand, html.readable-font .font-sample-hand { font-family: var(--font-hand); }
+    .font-sample-readable, html.readable-font .font-sample-readable { font-family: var(--font-readable); }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100svh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: #e9e4dc;
+      color: var(--ink);
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: url("assets/sketchbook/stage/cursor2.png") 3 3, auto;
+      cursor: var(--cursor) 3 3, auto;
+    }
+
+    input, textarea, [contenteditable] { user-select: text; -webkit-user-select: text; }
+    img, a { -webkit-user-drag: none; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: 0; touch-action: manipulation; }
+
+    :where(a[href], button:not(:disabled), [role="button"], .clickable) {
+      cursor: url("assets/sketchbook/stage/cursor2-pointer.png") 3 3, pointer;
+      cursor: var(--cursor-pointer) 3 3, pointer;
+    }
+    button:disabled, .cursor-locked {
+      cursor: url("assets/sketchbook/stage/cursor2-locked.png") 3 3, not-allowed;
+      cursor: var(--cursor-locked) 3 3, not-allowed;
+    }
+    :focus-visible { outline: max(2px, 0.35svh) dashed #000; outline-offset: 0.4svh; }
+
+    /* Marching-dashed border effect (exact aiartscruple.com mechanic) */
+    .dash-box {
+      --bw: max(2px, 0.3svh);
+      --dash: calc(var(--bw) * 5);
+      background-color: #fff;
+      background-image:
+        linear-gradient(90deg, #000 60%, transparent 0),
+        linear-gradient(90deg, #000 60%, transparent 0),
+        linear-gradient(#000 60%, transparent 0),
+        linear-gradient(#000 60%, transparent 0);
+      background-size: var(--dash) var(--bw), var(--dash) var(--bw), var(--bw) var(--dash), var(--bw) var(--dash);
+      background-position: 0 0, 0 100%, 0 0, 100% 0;
+      background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+      background-origin: border-box;
+      border: var(--bw) solid transparent;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
+      animation: dashes-march 0.5s linear infinite paused;
+    }
+    .dash-box.thin { --bw: max(1.5px, 0.22svh); }
+    @media (hover: hover) {
+      button.dash-box:not(:disabled):hover,
+      a.dash-box:hover,
+      .dash-box.active-march {
+        animation-play-state: running;
+      }
+    }
+    @keyframes dashes-march {
+      to {
+        background-position:
+          var(--dash) 0,
+          calc(var(--dash) * -1) 100%,
+          0 calc(var(--dash) * -1),
+          100% var(--dash);
+      }
+    }
+
+    .solid-box {
+      background: #fff;
+      border: max(2px, 0.26svh) solid #000;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    /* Keyframes */
+    @keyframes ticket-shake {
+      0%, 37.5%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
+      12.5% { transform: translate(-50%, -50%) rotate(-1.3deg); }
+      25% { transform: translate(-50%, -50%) rotate(1.3deg); }
+    }
+    @keyframes panel-sway {
+      0% { rotate: -0.55deg; }
+      100% { rotate: 0.55deg; }
+    }
+    @keyframes sway {
+      0% { rotate: -1.1deg; }
+      100% { rotate: 1.1deg; }
+    }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes hang-in {
+      from { transform: translateY(-100svh); }
+    }
+    @keyframes pop-in {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ── Stage Root & Layers ────────────────────────────────────────── */
+    .stage-root {
+      position: relative;
+      width: 100vw;
+      height: 100svh;
+      overflow: hidden;
+    }
+
+    .paper-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Open side curtains & top valance */
+    .curtain-open {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      z-index: 16;
+      pointer-events: none;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.25));
+    }
+
+    /* Closed curtain (entrance ritual) */
+    .curtain-closed {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 30;
+      pointer-events: auto;
+      transition: opacity 0.2s ease;
+    }
+    .curtain-closed.hidden { display: none; }
+
+    /* Curtain frame-by-frame transition canvas */
+    #stage-fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 36;
+      pointer-events: none;
+      display: none;
+    }
+    #stage-fx-canvas.active { display: block; }
+
+    /* ── Pull-down Valance Menu (nav#nav) ───────────────────────────── */
+    nav#nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 108svh;
+      z-index: 44;
+      transform: translateY(-100svh);
+      transition: transform 1.05s cubic-bezier(0.34, 1.25, 0.64, 1);
+      pointer-events: none;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.36));
+    }
+    nav#nav.open {
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .valance-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: bottom center;
+      pointer-events: none;
+    }
+    .nav-inner {
+      position: relative;
+      z-index: 2;
+      height: 46svh;
+      padding: 10svh clamp(1.5rem, 4vw, 3.5rem) 2svh;
+      display: grid;
+      grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+      gap: clamp(1.5rem, 3.5vw, 3.5rem);
+      align-items: start;
+      width: min(92vw, 1340px);
+      margin: 0 auto;
+    }
+    .nav-sec-title {
+      text-align: center;
+      font-size: clamp(1.45rem, 3.3svh, 2.35rem);
+      font-weight: 700;
+      margin-bottom: 1.5svh;
+      color: var(--ink);
+    }
+    .nav-pages-box {
+      padding: 1.5svh 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7svh;
+      min-height: 0;
+      justify-content: center;
+    }
+    .nav-page-btn {
+      text-align: left;
+      font-size: clamp(1rem, 2.25svh, 1.45rem);
+      line-height: 1.28;
+      padding: 0.3svh 0.2vw;
+      color: rgba(17, 17, 16, 0.68);
+      transition: color 0.15s ease, transform 0.15s ease;
+    }
+    .nav-page-btn:hover { color: #000; transform: translateX(3px); }
+    .nav-page-btn.current {
+      color: #000;
+      text-decoration: underline;
+      text-decoration-thickness: 0.08em;
+      text-underline-offset: 0.2em;
+    }
+    .nav-page-btn.ext-link {
+      margin-top: 0.6svh;
+      padding-top: 0.7svh;
+      border-top: 1px dashed rgba(0, 0, 0, 0.22);
+      font-size: clamp(0.9rem, 1.9svh, 1.2rem);
+      color: rgba(17, 17, 16, 0.62);
+    }
+
+    .inventory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, var(--slot)));
+      justify-content: center;
+      gap: clamp(0.55rem, var(--slot-gap), 1.4rem);
+      width: 100%;
+    }
+    .inv-slot {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      height: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.7svh;
+      overflow: hidden;
+      background-color: rgba(255, 255, 255, 0.92);
+    }
+    .inv-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border: 1.5px solid #000;
+    }
+    .inv-slot .inv-empty {
+      font-size: clamp(0.72rem, 1.4svh, 0.9rem);
+      color: rgba(0, 0, 0, 0.3);
+      text-align: center;
+    }
+    .inv-slot .inv-tag {
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      background: #fff;
+      border: 1.5px solid #000;
+      padding: 1px 5px;
+      font-size: clamp(0.62rem, 1.15svh, 0.75rem);
+      line-height: 1.1;
+      max-width: calc(100% - 8px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .inv-slot .inv-rm {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 22px;
+      height: 22px;
+      background: #fff;
+      border: 1.5px solid #000;
+      font-size: 0.72rem;
+      line-height: 1;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .inv-slot:hover .inv-rm { display: flex; }
+
+    /* ── Stage Chrome Corner Controls ───────────────────────────────── */
+    .stage-controls {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      pointer-events: none;
+    }
+    .stage-controls > * { pointer-events: auto; }
+
+    .ctrl-menu {
+      position: fixed;
+      top: 1.2svh;
+      right: 1.4vw;
+      min-width: max(6.4vw, 76px);
+      min-height: max(3vw, 42px);
+      padding: 0 1vw;
+      font-size: clamp(1rem, 2.35svh, 1.45rem);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ctrl-sound {
+      position: fixed;
+      top: calc(2.2svh + max(3vw, 42px));
+      right: 1.4vw;
+      width: max(3.4vw, 44px);
+      height: max(3.4vw, 44px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.35s ease;
+    }
+    .ctrl-font {
+      position: fixed;
+      top: calc(3.2svh + max(3vw, 42px) + max(3.4vw, 44px));
+      right: 1.4vw;
+      width: max(3.4vw, 44px);
+      height: max(3.4vw, 44px);
+      font-size: clamp(0.95rem, 2.2svh, 1.3rem);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.35s ease;
+    }
+    .ctrl-font.is-readable { background-color: #111; color: #fff; }
+    .ctrl-back {
+      position: fixed;
+      top: 1.2svh;
+      left: 1.4vw;
+      min-height: max(3vw, 42px);
+      padding: 0 1vw;
+      font-size: clamp(0.95rem, 2.2svh, 1.35rem);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45vw;
+    }
+    .ctrl-page {
+      position: fixed;
+      bottom: 1.6svh;
+      left: 1.4vw;
+      min-height: max(3vw, 42px);
+      padding: 0 1.1vw;
+      font-size: clamp(0.95rem, 2.1svh, 1.35rem);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35em;
+    }
+    .ctrl-hidden { opacity: 0; pointer-events: none !important; }
+
+    /* ── Entrance Ticket Button (closed curtains) ───────────────────── */
+    .ticket-btn {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 34;
+      width: min(46vw, 520px);
+      background: transparent;
+      border: 0;
+      padding: 0;
+      filter: drop-shadow(8px 12px 6px rgba(0, 0, 0, 0.45));
+      animation: ticket-shake 1.6s ease-in-out infinite;
+    }
+    .ticket-btn.hidden { display: none; }
+    .ticket-btn img {
+      width: 100%;
+      height: auto;
+      display: block;
+      /* Crop the generous transparent lower-left canvas of ticket2.webp visually */
+      margin-bottom: -36%;
+      margin-left: -10%;
+      transform: scale(1.16);
+      transform-origin: top right;
+      pointer-events: none;
+    }
+    .ticket-cue {
+      position: fixed;
+      left: 50%;
+      top: 66%;
+      transform: translateX(-50%);
+      z-index: 34;
+      padding: 0.6svh 1.4vw;
+      font-size: clamp(0.95rem, 2svh, 1.25rem);
+      pointer-events: none;
+    }
+    .ticket-cue.hidden { display: none; }
+
+    /* ── "Please silence your phones" Dialog ────────────────────────── */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.36);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 4vw;
+    }
+    .modal-backdrop.open { display: flex; }
+    .silence-card {
+      width: min(92vw, 680px);
+      padding: clamp(1.6rem, 4.5svh, 3rem) clamp(1.4rem, 4vw, 3rem);
+      background: #fff;
+      border: 3px solid #000;
+      box-shadow: 10px 12px 0 rgba(0, 0, 0, 0.28);
+      text-align: center;
+      animation: pop-in 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .silence-card img {
+      width: clamp(68px, 11svh, 108px);
+      height: auto;
+      margin: 0 auto 1.2svh;
+    }
+    .silence-card h2 {
+      font-size: clamp(1.65rem, 4.4svh, 2.75rem);
+      font-weight: 700;
+      line-height: 1.1;
+      margin-bottom: 1.8svh;
+    }
+    .silence-sub {
+      font-size: clamp(0.95rem, 2.1svh, 1.22rem);
+      color: var(--muted);
+      margin-bottom: 1.4svh;
+    }
+    .choice-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 1.1vw;
+      margin-bottom: 2.2svh;
+    }
+    .choice-btn {
+      min-width: 165px;
+      padding: 1.2svh 1.6vw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2svh;
+      font-size: clamp(1.05rem, 2.4svh, 1.4rem);
+      line-height: 1.15;
+    }
+    .choice-btn small {
+      font-size: clamp(0.75rem, 1.55svh, 0.92rem);
+      color: var(--muted);
+    }
+    .choice-btn[aria-pressed="true"] {
+      border: 3px solid #000;
+      background-image: none;
+      box-shadow: 4px 5px 0 rgba(0, 0, 0, 0.22);
+    }
+    .sound-btn {
+      min-width: 138px;
+      padding: 1svh 1.6vw;
+      font-size: clamp(1rem, 2.25svh, 1.35rem);
+    }
+
+    /* ── Acts Container ─────────────────────────────────────────────── */
+    main#stage {
+      position: relative;
+      z-index: 8;
+      width: 100%;
+      height: 100%;
+    }
+    .act {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .act.active { display: flex; }
+
+    /* Hanging paper sign with crisp vertical threads */
+    .hang-wrap {
+      position: relative;
+      transform-origin: 50% -60svh;
+      animation: panel-sway 5s ease-in-out infinite alternate;
+    }
+    .hang-wrap::before, .hang-wrap::after {
+      content: "";
+      position: absolute;
+      bottom: 100%;
+      width: 1.5px;
+      height: 55svh;
+      background: rgba(17, 17, 16, 0.72);
+      pointer-events: none;
+    }
+    .hang-wrap::before { left: 16%; }
+    .hang-wrap::after { right: 16%; }
+
+    /* ── ACT 1: STAGE INTRO ─────────────────────────────────────────── */
+    .act1-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: clamp(1.5rem, 5vw, 5rem);
+      align-items: center;
+      width: min(76vw, 1020px);
+      padding-top: 12svh;
+    }
+    .act1-feature {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      transform-origin: 50% 100%;
+      animation: sway 3.4s ease-in-out infinite alternate;
+    }
+    .act1-signs {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3svh;
+    }
+    .sign-title {
+      position: relative;
+      z-index: 3;
+      padding: 2svh 2.4vw;
+      font-size: clamp(1.85rem, 4.6svh, 3.25rem);
+      font-weight: 700;
+      line-height: 1.05;
+    }
+    .sign-note {
+      position: relative;
+      z-index: 1;
+      padding: 1.5svh 2vw;
+      font-size: clamp(1.05rem, 2.3svh, 1.45rem);
+      line-height: 1.35;
+      max-width: 420px;
+    }
+    .act1-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.1vw;
+      align-items: center;
+    }
+    .stage-btn {
+      padding: 1.15svh 1.9vw;
+      font-size: clamp(1.05rem, 2.45svh, 1.5rem);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45em;
+    }
+
+    /* ── Ornate Hand-Drawn Charcoal Frame on Popsicle Stick ─────────── */
+    .stick-art {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+      padding-bottom: 11svh;
+      background: transparent;
+      border: 0;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .stick-art:hover { transform: translateY(-1.2svh) scale(1.02); }
+    .stick-art .stick-wood {
+      position: absolute;
+      top: 34%;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 68svh;
+      width: auto;
+      max-width: none;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .ornate-frame {
+      position: relative;
+      z-index: 2;
+      filter: drop-shadow(5px 9px 6px rgba(0, 0, 0, 0.24));
+    }
+    .ornate-frame.portrait { width: clamp(185px, 27svh, 285px); aspect-ratio: 705 / 1140; }
+    .ornate-frame.square   { width: clamp(210px, 31svh, 315px); aspect-ratio: 800 / 770; }
+    .ornate-frame.land     { width: clamp(250px, 41svh, 400px); aspect-ratio: 960 / 690; }
+
+    .ornate-frame .frame-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      pointer-events: none;
+      z-index: 1;
+    }
+    /* Sharvin's artwork sits cleanly over the exact inner aperture so ZERO third-party pixels show */
+    .ornate-frame .art-img {
+      position: absolute;
+      z-index: 2;
+      object-fit: cover;
+      background: #141210;
+      border: 2px solid #111;
+      display: block;
+    }
+    .ornate-frame.portrait .art-img { top: 7.4%; bottom: 7.4%; left: 15.2%; right: 15.2%; width: 69.6%; height: 85.2%; }
+    .ornate-frame.square   .art-img { top: 12.2%; bottom: 12.2%; left: 12.2%; right: 12.2%; width: 75.6%; height: 75.6%; }
+    .ornate-frame.land     .art-img { top: 13.8%; bottom: 13.8%; left: 7.4%; right: 7.4%; width: 85.2%; height: 72.4%; }
+
+    .stick-caption {
+      position: relative;
+      z-index: 4;
+      margin-top: 0.7svh;
+      padding: 0.55svh 1.15vw;
+      font-size: clamp(0.88rem, 1.95svh, 1.2rem);
+      line-height: 1.15;
+      max-width: 280px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ── ACT 2: ILLUSTRATION WALL (Popsicle-Stick Marquee Parade) ───── */
+    .act2-stage {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      overflow: hidden;
+      padding-bottom: 1.5svh;
+    }
+    .act2-header {
+      position: absolute;
+      top: 20svh;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      text-align: center;
+      pointer-events: none;
+      width: min(88vw, 560px);
+    }
+    .act2-header .sign-sub {
+      display: inline-block;
+      padding: 0.55svh 1.3vw;
+      font-size: clamp(0.88rem, 1.9svh, 1.18rem);
+    }
+    .marquee-viewport {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding: 17svh 0 0;
+    }
+    .marquee-viewport::-webkit-scrollbar { display: none; }
+    .marquee-track {
+      display: flex;
+      align-items: flex-end;
+      width: max-content;
+      gap: clamp(1.4rem, 3.2vw, 3.4rem);
+      padding: 0 3vw;
+      animation: marquee 78s linear infinite;
+    }
+    .marquee-viewport:hover .marquee-track,
+    .marquee-viewport:focus-within .marquee-track,
+    .marquee-track.paused {
+      animation-play-state: paused;
+    }
+    .stick-art.stagger-a { transform: translateY(-6svh); }
+    .stick-art.stagger-b { transform: translateY(-1svh); }
+    .stick-art.stagger-c { transform: translateY(3svh); }
+    .stick-art.stagger-a:hover { transform: translateY(-7.2svh) scale(1.02); }
+    .stick-art.stagger-b:hover { transform: translateY(-2.2svh) scale(1.02); }
+    .stick-art.stagger-c:hover { transform: translateY(1.8svh) scale(1.02); }
+
+    .act2-nav {
+      position: fixed;
+      bottom: 1.6svh;
+      right: 1.4vw;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 0.7vw;
+      transition: opacity 0.25s ease;
+    }
+    .act2-nav.ctrl-hidden { display: none; }
+    .act2-nav button {
+      min-height: max(3vw, 42px);
+      padding: 0 1.25vw;
+      font-size: clamp(0.95rem, 2.1svh, 1.35rem);
+      font-weight: 700;
+    }
+
+    /* ── ACT 3: LIVE GRAPHITE SKETCHBOOK TABLE ──────────────────────── */
+    .sketch-wrap {
+      width: min(80vw, 940px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.4svh;
+      padding-top: 12svh;
+    }
+    .sketch-paper {
+      position: relative;
+      width: 100%;
+      height: min(56svh, 480px);
+      background:
+        repeating-linear-gradient(to bottom, transparent 0 29px, rgba(0, 0, 0, 0.04) 29px 30px),
+        #fcfaf5;
+      border: 3px solid #000;
+      box-shadow: 8px 10px 0 rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+    }
+    .sketch-paper canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .sketch-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.2rem, 2.8svh, 1.8rem);
+      color: rgba(17, 17, 16, 0.24);
+      pointer-events: none;
+    }
+    .sketch-hint.hidden { display: none; }
+    .sketch-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 0.45vw;
+      width: 100%;
+    }
+    .tool-btn {
+      min-height: 38px;
+      padding: 0 0.75vw;
+      font-size: clamp(0.84rem, 1.72svh, 1.04rem);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.34em;
+    }
+    .tool-btn.active {
+      background-color: #111;
+      color: #fff;
+      background-image: none;
+      border-color: #111;
+    }
+    .tool-btn.active .swatch { border-color: #fff; }
+    .tool-btn .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1.5px solid #000;
+      display: inline-block;
+    }
+    .size-btn {
+      width: 36px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .size-btn .dot {
+      border-radius: 50%;
+      background: #111;
+      display: block;
+    }
+    .size-btn.active .dot { background: #fff; }
+    .size-btn.active { background-color: #111; background-image: none; border-color: #111; }
+    .sketch-status {
+      font-size: clamp(0.82rem, 1.7svh, 1rem);
+      color: rgba(17, 17, 16, 0.7);
+      min-height: 1.3em;
+    }
+
+    /* ── ACT 4: NOTES & CONTACT ─────────────────────────────────────── */
+    .act4-wrap {
+      width: min(74vw, 760px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2.8svh;
+      padding-top: 12svh;
+      text-align: center;
+    }
+    .act4-card {
+      padding: 2.4svh 2.8vw;
+      width: 100%;
+    }
+    .act4-card h2 {
+      font-size: clamp(1.9rem, 4.6svh, 3.1rem);
+      font-weight: 700;
+      margin-bottom: 1svh;
+    }
+    .act4-card p {
+      font-size: clamp(1rem, 2.2svh, 1.35rem);
+      line-height: 1.45;
+      color: rgba(17, 17, 16, 0.8);
+      max-width: 52ch;
+      margin: 0 auto;
+    }
+    .act4-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1vw;
+    }
+    .act4-credit {
+      padding: 0.7svh 1.4vw;
+      font-size: clamp(0.76rem, 1.55svh, 0.94rem);
+      color: rgba(17, 17, 16, 0.62);
+    }
+
+    /* ── Lightbox Modal ─────────────────────────────────────────────── */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 65;
+      background: rgba(15, 13, 12, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 3vw;
+    }
+    .lightbox.open { display: flex; }
+    .lb-card {
+      width: min(92vw, 940px);
+      max-height: 88svh;
+      background: #fff;
+      border: 3px solid #000;
+      box-shadow: 12px 14px 0 rgba(0, 0, 0, 0.34);
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      overflow: hidden;
+      animation: pop-in 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .lb-media {
+      background: #f5f2ec;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.2rem;
+      border-right: 2.5px solid #000;
+      max-height: 84svh;
+    }
+    .lb-media img {
+      max-width: 100%;
+      max-height: 76svh;
+      object-fit: contain;
+      border: 2px solid #000;
+      background: #111;
+    }
+    .lb-side {
+      padding: clamp(1.2rem, 3svh, 2.2rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1.2svh;
+      overflow-y: auto;
+    }
+    .lb-cat {
+      align-self: flex-start;
+      padding: 0.3svh 0.7vw;
+      font-size: clamp(0.75rem, 1.55svh, 0.92rem);
+      border: 2px solid #000;
+    }
+    .lb-side h3 {
+      font-size: clamp(1.45rem, 3.2svh, 2.2rem);
+      font-weight: 700;
+      line-height: 1.12;
+    }
+    .lb-side p {
+      font-size: clamp(0.95rem, 2svh, 1.2rem);
+      line-height: 1.42;
+      color: rgba(17, 17, 16, 0.78);
+    }
+    .lb-meta {
+      font-size: clamp(0.76rem, 1.5svh, 0.9rem);
+      color: var(--muted);
+    }
+    .lb-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 0.6rem;
+    }
+    .lb-actions button, .lb-actions a {
+      min-height: 40px;
+      padding: 0 0.95rem;
+      font-size: clamp(0.88rem, 1.85svh, 1.1rem);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lb-actions .lb-primary {
+      background-color: #111;
+      color: #fff;
+      background-image: none;
+      border: 2px solid #111;
+    }
+
+    /* ── Responsive Portrait / Mobile ───────────────────────────────── */
+    @media (max-width: 900px) {
+      .nav-inner { grid-template-columns: 1fr; padding-top: 10svh; height: 56svh; gap: 1.5svh; }
+      .nav-pages-box { min-height: auto; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 0.5rem 1rem; }
+      .nav-page-btn.ext-link { border-top: 0; margin-top: 0; padding-top: 0.3svh; }
+      .inventory-grid { grid-template-columns: repeat(4, var(--slot)); }
+      .act1-grid { grid-template-columns: 1fr; width: 88vw; text-align: center; gap: 2.2svh; padding-top: 10svh; }
+      .act1-signs { align-items: center; }
+      .act1-cta-row { justify-content: center; }
+      .act1-feature .ornate-frame.portrait { width: clamp(145px, 23svh, 190px); }
+      .act1-feature .stick-art { padding-bottom: 6svh; }
+      .act1-feature .stick-wood { top: 38%; height: 42svh; width: auto; }
+      .sign-title { font-size: clamp(1.6rem, 6vw, 2.3rem); padding: 1.2svh 4vw; }
+      .sign-note { font-size: clamp(0.92rem, 3.6vw, 1.15rem); }
+      .lb-card { grid-template-columns: 1fr; max-height: 90svh; }
+      .lb-media { border-right: 0; border-bottom: 2.5px solid #000; max-height: 44svh; }
+      .lb-media img { max-height: 38svh; }
+      .sketch-wrap { width: 88vw; padding-top: 11svh; }
+      .sketch-paper { height: 42svh; }
+      .act4-wrap { width: 88vw; padding-top: 11svh; }
+      .ticket-btn { width: 78vw; }
+      .ticket-cue { top: 63%; }
+      .curtain-open { object-fit: cover; }
+      .act2-header { top: 18svh; }
+      .ornate-frame.portrait { width: clamp(150px, 22svh, 210px); }
+      .ornate-frame.square   { width: clamp(165px, 25svh, 235px); }
+      .ornate-frame.land     { width: clamp(200px, 31svh, 285px); }
+    }
+
+    @media (max-width: 560px) {
+      .ctrl-menu, .ctrl-back, .ctrl-page, .act2-nav button { padding: 0 3vw; font-size: 0.92rem; min-height: 38px; }
+      #mq-prev, #mq-next { display: none; }
+      .act2-nav { gap: 1.5vw; }
+      .ctrl-sound, .ctrl-font { width: 38px; height: 38px; }
+      .ctrl-sound { top: calc(2svh + 38px); }
+      .ctrl-font { top: calc(2.8svh + 76px); }
+      .tool-btn { padding: 0 0.65rem; font-size: 0.82rem; min-height: 36px; }
+    }
+
+    /* ── Reduced Motion ─────────────────────────────────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .marquee-track { animation: none !important; }
+      .ticket-btn { animation: none !important; transform: translate(-50%, -50%) !important; }
+      .hang-wrap, .act1-feature { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-root" id="stage-root">
+    <!-- Persistent textured paper background -->
+    <img class="paper-bg" src="assets/sketchbook/stage/paper-bg.webp" alt="">
+
+    <!-- ── Interactive Theatre Stage Acts ───────────────────────────── -->
+    <main id="stage" aria-live="polite">
+      <!-- ACT 1: Stage Intro -->
+      <section class="act active" id="act-1" data-act="1" aria-label="Stage Intro">
+        <div class="act1-grid">
+          <div class="act1-feature">
+            <button type="button" class="stick-art" id="act1-featured-btn" aria-label="Open featured piece in gallery">
+              <img class="stick-wood" src="assets/sketchbook/stage/popsicle.webp" alt="">
+              <div class="ornate-frame portrait">
+                <img class="frame-bg" src="assets/sketchbook/frames/frame1.webp" alt="">
+                <img class="art-img" src="thumbs/creative-C_qlkgEIG26.jpg" alt="Featured monochrome portrait and typography study">
+              </div>
+              <span class="stick-caption solid-box">Type &amp; Portrait Study</span>
+            </button>
+          </div>
+          <div class="act1-signs">
+            <div class="hang-wrap solid-box sign-title">Sharvin&rsquo;s<br>Sketchbook</div>
+            <div class="hang-wrap solid-box sign-note" style="animation-delay: -1.6s;">
+              Studies, framed prints, raw experiments &amp; a live graphite pad &mdash; step through the curtains and collect up to 4 stamps for your menu tray.
+            </div>
+            <div class="act1-cta-row">
+              <button type="button" class="dash-box stage-btn" id="enter-gallery-btn">Enter Gallery &rarr;</button>
+              <button type="button" class="dash-box thin stage-btn" id="jump-sketch-btn">Draw on pad</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACT 2: Illustration Wall (Popsicle-Stick Marquee Parade) -->
+      <section class="act" id="act-2" data-act="2" aria-label="Illustration Wall">
+        <div class="act2-stage">
+          <div class="act2-header">
+            <span class="solid-box sign-sub">Tap any frame to inspect &amp; collect stamp</span>
+          </div>
+          <div class="marquee-viewport" id="marquee-viewport">
+            <div class="marquee-track" id="marquee-track"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACT 3: Live Graphite Sketchbook Table -->
+      <section class="act" id="act-3" data-act="3" aria-label="Live Sketchbook">
+        <div class="sketch-wrap">
+          <div class="sketch-paper" id="sketch-paper">
+            <canvas id="sketch-canvas" aria-label="Drawing pad — sketch with charcoal, pencil, crayon, or ink"></canvas>
+            <div class="sketch-hint" id="sketch-hint">draw something on the paper...</div>
+          </div>
+          <div class="sketch-toolbar" role="toolbar" aria-label="Drawing tools">
+            <button type="button" class="dash-box thin tool-btn active" data-tool="pencil"><span class="swatch" style="background:#2d2c2a;"></span>Pencil</button>
+            <button type="button" class="dash-box thin tool-btn" data-tool="charcoal"><span class="swatch" style="background:#111110;"></span>Charcoal</button>
+            <button type="button" class="dash-box thin tool-btn" data-tool="crayon"><span class="swatch" style="background:#c4322b;"></span>Red crayon</button>
+            <button type="button" class="dash-box thin tool-btn" data-tool="ink"><span class="swatch" style="background:#1f3e8a;"></span>Ink</button>
+            <button type="button" class="dash-box thin tool-btn" data-tool="eraser"><span class="swatch" style="background:#fcfaf5;"></span>Eraser</button>
+            <button type="button" class="dash-box thin size-btn" data-size="2" aria-label="Small brush"><span class="dot" style="width:4px;height:4px;"></span></button>
+            <button type="button" class="dash-box thin size-btn active" data-size="5" aria-label="Medium brush"><span class="dot" style="width:8px;height:8px;"></span></button>
+            <button type="button" class="dash-box thin size-btn" data-size="11" aria-label="Large brush"><span class="dot" style="width:13px;height:13px;"></span></button>
+            <button type="button" class="dash-box thin tool-btn" id="sk-undo">Undo</button>
+            <button type="button" class="dash-box thin tool-btn" id="sk-clear">Clear</button>
+            <button type="button" class="dash-box thin tool-btn" id="sk-save">Save PNG</button>
+            <button type="button" class="dash-box tool-btn" id="sk-pin">Pin to Inventory</button>
+          </div>
+          <div class="sketch-status" id="sketch-status"></div>
+        </div>
+      </section>
+
+      <!-- ACT 4: Studio Notes & Contact -->
+      <section class="act" id="act-4" data-act="4" aria-label="Notes and Contact">
+        <div class="act4-wrap">
+          <div class="hang-wrap solid-box act4-card">
+            <h2>Thanks for visiting the stage.</h2>
+            <p>Every frame in this archive comes straight from Sharvin Tejasvi&rsquo;s shoots, posters, and late-night experiments &mdash; curated as a tactile sketchbook before the pixels settle.</p>
+          </div>
+          <div class="act4-actions">
+            <a class="dash-box stage-btn" href="mailto:mittalkshitiz13@gmail.com?subject=Illustration%20%26%20Sketchbook%20Inquiry">Email Sharvin &rarr;</a>
+            <button type="button" class="dash-box thin stage-btn" id="replay-curtain-btn">Replay curtain</button>
+            <a class="dash-box thin stage-btn" href="https://szg-zone.github.io/x1rvin/#index">&larr; All Work</a>
+          </div>
+          <div class="solid-box act4-credit">
+            Stage chrome inspired by aiartscruple.com &middot; Portfolio artwork &copy; Sharvin Tejasvi
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Open Theatre Curtains -->
+    <img class="curtain-open" src="assets/sketchbook/stage/open.webp" alt="">
+
+    <!-- Closed Entrance Curtain & Shaking Ticket -->
+    <img class="curtain-closed" id="curtain-closed" src="assets/sketchbook/stage/closed.webp" alt="Closed charcoal theatre curtains">
+    <button type="button" class="ticket-btn" id="ticket-btn" aria-label="Rip ticket and enter sketchbook theatre">
+      <img src="assets/sketchbook/stage/ticket2.webp" alt="Admit one ticket">
+    </button>
+    <div class="solid-box ticket-cue" id="ticket-cue">click ticket to enter</div>
+
+    <!-- Curtain Rip / Open / Close Frame Sequence Canvas -->
+    <canvas id="stage-fx-canvas" aria-hidden="true"></canvas>
+
+    <!-- Pull-down Valance Menu -->
+    <nav id="nav" aria-label="Theatre Menu" aria-hidden="true">
+      <img class="valance-img" src="assets/sketchbook/stage/header.webp" alt="">
+      <div class="nav-inner">
+        <section>
+          <div class="nav-sec-title">Pages</div>
+          <div class="dash-box nav-pages-box" id="nav-pages">
+            <button type="button" class="nav-page-btn current" data-goto="1">-&gt; 1. Stage Intro</button>
+            <button type="button" class="nav-page-btn" data-goto="2">2. Illustration Wall</button>
+            <button type="button" class="nav-page-btn" data-goto="3">3. Live Sketchbook</button>
+            <button type="button" class="nav-page-btn" data-goto="4">4. Notes &amp; Contact</button>
+            <a class="nav-page-btn ext-link" href="https://szg-zone.github.io/x1rvin/#index">&larr; Back to All Work</a>
+          </div>
+        </section>
+        <section>
+          <div class="nav-sec-title">Inventory (<span id="inv-count">0</span>/4)</div>
+          <div class="inventory-grid" id="inventory-grid"></div>
+        </section>
+      </div>
+    </nav>
+
+    <!-- Corner Stage Controls -->
+    <div class="stage-controls">
+      <a class="dash-box thin ctrl-back ctrl-hidden" id="ctrl-back" href="https://szg-zone.github.io/x1rvin/#index">&larr; All Work</a>
+      <button type="button" class="dash-box thin ctrl-menu" id="ctrl-menu" aria-expanded="false" aria-controls="nav">menu</button>
+      <button type="button" class="dash-box thin ctrl-sound ctrl-hidden" id="ctrl-sound" aria-label="Toggle sound" aria-pressed="false">
+        <svg id="sound-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <path id="sound-waves" d="M15.5 8.5a5 5 0 010 7M19 5a9.5 9.5 0 010 14" style="display:none;"/>
+          <path id="sound-mute" d="M22 9l-6 6M16 9l6 6"/>
+        </svg>
+      </button>
+      <button type="button" class="dash-box thin ctrl-font ctrl-hidden" id="ctrl-font" aria-label="Toggle readable font" aria-pressed="false">Aa</button>
+      <button type="button" class="dash-box thin ctrl-page ctrl-hidden" id="ctrl-page" aria-label="Open page list">
+        page <strong id="page-num">1</strong> of 4
+      </button>
+      <div class="act2-nav ctrl-hidden" id="act2-nav">
+        <button type="button" class="dash-box thin" id="mq-prev" aria-label="Scroll left">&larr;</button>
+        <button type="button" class="dash-box thin" id="mq-toggle" aria-pressed="false">Pause</button>
+        <button type="button" class="dash-box thin" id="mq-next" aria-label="Scroll right">&rarr;</button>
+        <button type="button" class="dash-box" data-goto="3">Sketchbook &rarr;</button>
+      </div>
+    </div>
+
+    <!-- "Please silence your phones" Dialog -->
+    <div class="modal-backdrop" id="silence-modal" role="dialog" aria-modal="true" aria-labelledby="silence-title">
+      <div class="silence-card">
+        <img src="assets/sketchbook/stage/no-phone.webp" alt="">
+        <h2 id="silence-title">Please silence your phones</h2>
+        <p class="silence-sub">Which lettering would you like?</p>
+        <div class="choice-row">
+          <button type="button" class="dash-box choice-btn" id="font-hand-btn" aria-pressed="true">
+            <span class="font-sample-hand">Handwritten</span>
+            <small>recommended!</small>
+          </button>
+          <button type="button" class="dash-box choice-btn" id="font-read-btn" aria-pressed="false">
+            <span class="font-sample-readable">Easy to read</span>
+            <small>clearer letters</small>
+          </button>
+        </div>
+        <p class="silence-sub">Gentle paper sounds add charm &hellip; or keep it quiet</p>
+        <div class="choice-row" style="margin-bottom:0;">
+          <button type="button" class="dash-box sound-btn" id="enter-sound-on">Sound on</button>
+          <button type="button" class="dash-box sound-btn" id="enter-sound-off">Sound off</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Framed Artwork Lightbox -->
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+      <div class="lb-card">
+        <div class="lb-media">
+          <img id="lb-img" src="" alt="">
+        </div>
+        <div class="lb-side">
+          <span class="lb-cat" id="lb-cat">Study</span>
+          <h3 id="lb-title"></h3>
+          <p id="lb-desc"></p>
+          <div class="lb-meta" id="lb-meta"></div>
+          <div class="lb-actions">
+            <button type="button" class="dash-box thin" id="lb-prev">&larr; Prev</button>
+            <button type="button" class="dash-box thin" id="lb-next">Next &rarr;</button>
+            <button type="button" class="lb-primary" id="lb-collect">Collect stamp</button>
+            <a class="dash-box thin" id="lb-link" href="#" target="_blank" rel="noopener">Original &#8599;</a>
+            <button type="button" class="dash-box thin" id="lb-close">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    (() => {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const STORAGE_FONT = 'sketchbook_readable_v1';
+      const STORAGE_INV = 'sketchbook_inventory_v1';
+
+      /* ── 1. Verified Artwork Dataset (20 real local thumbs!) ────────── */
+      const VERIFIED_KEYS = [
+        { k: 'creative-C_qlkgEIG26', cat: 'Portrait + Type', shape: 'portrait', frame: 'frame1.webp' },
+        { k: 'creative-C6RGxBroJ7Q', cat: 'Editorial', shape: 'portrait', frame: 'frame2.webp' },
+        { k: 'creative-C5gN_f3Ic1X', cat: 'Colour Study', shape: 'portrait', frame: 'frame5.webp' },
+        { k: 'creative-C5TFXY8oQWS', cat: 'Location', shape: 'square', frame: 'frame3.webp' },
+        { k: 'creative-C4vhYPzI90R', cat: 'Still Frame', shape: 'portrait', frame: 'frame1.webp' },
+        { k: 'creative-C4lN4PvItCU', cat: 'Group Study', shape: 'square', frame: 'frame6.webp' },
+        { k: 'creative-CteFPLbJkn1', cat: 'Poem + Frame', shape: 'portrait', frame: 'frame2.webp' },
+        { k: 'creative-C5qoX3ro17z', cat: 'Character', shape: 'portrait', frame: 'frame5.webp' },
+        { k: 'creative-C8E35KgIdot', cat: 'Campaign', shape: 'portrait', frame: 'frame1.webp' },
+        { k: 'creative-C8PbwdkIpWc', cat: 'RGB Study', shape: 'square', frame: 'frame3.webp' },
+        { k: 'creative-C9YCibco3Xz', cat: 'Contrast', shape: 'portrait', frame: 'frame2.webp' },
+        { k: 'creative-C9z1b4DoIrj', cat: 'Concept', shape: 'land', frame: 'frame4.webp' },
+        { k: 'yearbook-2025', cat: 'Yearbook', shape: 'portrait', frame: 'frame5.webp' },
+        { k: 'yearbook-2024', cat: 'Yearbook', shape: 'portrait', frame: 'frame1.webp' },
+        { k: 'sharpz-movember', cat: 'Event Frame', shape: 'square', frame: 'frame6.webp' },
+        { k: 'hrzn-popup', cat: 'Pop-up', shape: 'portrait', frame: 'frame2.webp' },
+        { k: 'adi-sony-wedding', cat: 'Story', shape: 'portrait', frame: 'frame5.webp' },
+        { k: 'bearmount', cat: 'Lookbook', shape: 'square', frame: 'frame3.webp' },
+        { k: 'canopy', cat: 'Brand', shape: 'portrait', frame: 'frame1.webp' },
+        { k: 'park-street-bistro', cat: 'Bistro', shape: 'portrait', frame: 'frame2.webp' }
+      ];
+
+      const dataMap = new Map();
+      (typeof S !== 'undefined' ? S : []).forEach(([, , list]) => {
+        (list || []).forEach(row => {
+          if (row && row[5]) {
+            dataMap.set(row[5], {
+              title: row[1],
+              desc: row[2] || '',
+              url: row[4] || '#',
+              via: row[6] || '',
+              thumb: row[5]
+            });
+          }
+        });
+      });
+
+      const WORKS = VERIFIED_KEYS.map((meta, idx) => {
+        const d = dataMap.get(meta.k) || { title: meta.k, desc: '', url: '#', via: 'Sharvin Archive', thumb: meta.k };
+        return {
+          idx,
+          key: meta.k,
+          title: d.title,
+          desc: d.desc || 'Selected visual study from Sharvin Tejasvi’s portfolio archive.',
+          url: d.url,
+          via: d.via,
+          cat: meta.cat,
+          shape: meta.shape,
+          frame: `assets/sketchbook/frames/${meta.frame}`,
+          src: `thumbs/${meta.k}.jpg`
+        };
+      });
+
+      /* ── 2. Subtle Web Audio Paper/Click SFX ────────────────────────── */
+      let soundOn = false;
+      let audioCtx = null;
+      const getAudio = () => {
+        if (!soundOn) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        return audioCtx;
+      };
+      const playClick = () => {
+        const ctx = getAudio(); if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(320, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(140, ctx.currentTime + 0.055);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.065);
+      };
+      const playPaper = (dur = 0.28) => {
+        const ctx = getAudio(); if (!ctx) return;
+        const len = Math.floor(ctx.sampleRate * dur);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        const src = ctx.createBufferSource(); src.buffer = buf;
+        const filt = ctx.createBiquadFilter(); filt.type = 'bandpass'; filt.frequency.value = 1150; filt.Q.value = 0.8;
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.001, ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.08, ctx.currentTime + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        src.connect(filt); filt.connect(gain); gain.connect(ctx.destination);
+        src.start();
+      };
+
+      const soundBtn = document.getElementById('ctrl-sound');
+      const soundWaves = document.getElementById('sound-waves');
+      const soundMute = document.getElementById('sound-mute');
+      const setSound = (on) => {
+        soundOn = !!on;
+        soundBtn.setAttribute('aria-pressed', String(soundOn));
+        soundWaves.style.display = soundOn ? '' : 'none';
+        soundMute.style.display = soundOn ? 'none' : '';
+      };
+      soundBtn.addEventListener('click', () => { setSound(!soundOn); playClick(); });
+
+      /* ── 3. Readable Font Switcher ──────────────────────────────────── */
+      const fontBtn = document.getElementById('ctrl-font');
+      const handChoice = document.getElementById('font-hand-btn');
+      const readChoice = document.getElementById('font-read-btn');
+      const setReadable = (on) => {
+        document.documentElement.classList.toggle('readable-font', !!on);
+        fontBtn.classList.toggle('is-readable', !!on);
+        fontBtn.setAttribute('aria-pressed', String(!!on));
+        handChoice.setAttribute('aria-pressed', String(!on));
+        readChoice.setAttribute('aria-pressed', String(!!on));
+        try { localStorage.setItem(STORAGE_FONT, on ? '1' : '0'); } catch {}
+      };
+      try { if (localStorage.getItem(STORAGE_FONT) === '1') setReadable(true); } catch {}
+      fontBtn.addEventListener('click', () => { setReadable(!document.documentElement.classList.contains('readable-font')); playClick(); });
+      handChoice.addEventListener('click', () => { setReadable(false); playClick(); });
+      readChoice.addEventListener('click', () => { setReadable(true); playClick(); });
+
+      /* ── 4. Preload & Play Frame-by-Frame Canvas Sequences ──────────── */
+      const fxCanvas = document.getElementById('stage-fx-canvas');
+      const fxCtx = fxCanvas.getContext('2d');
+      const seqCache = {};
+      const loadSeq = (name, count) => {
+        if (seqCache[name]) return seqCache[name];
+        const arr = [];
+        for (let i = 0; i < count; i++) {
+          const img = new Image();
+          img.decoding = 'async';
+          img.src = `assets/sketchbook/${name}/${String(i).padStart(2, '0')}.webp`;
+          arr.push(img);
+        }
+        seqCache[name] = arr;
+        return arr;
+      };
+      // Preload ripping + opening + closing gently
+      loadSeq('ripping', 21);
+      loadSeq('opening', 12);
+      loadSeq('closing', 10);
+
+      const drawSeqFrame = (img, mode = 'cover') => {
+        if (!img || !img.complete || !img.naturalWidth) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.round(window.innerWidth * dpr);
+        const h = Math.round(window.innerHeight * dpr);
+        if (fxCanvas.width !== w || fxCanvas.height !== h) { fxCanvas.width = w; fxCanvas.height = h; }
+        fxCtx.clearRect(0, 0, w, h);
+        const ir = img.naturalWidth / img.naturalHeight, cr = w / h;
+        let dw = w, dh = h, dx = 0, dy = 0;
+        if (mode === 'cover') {
+          if (ir > cr) { dw = h * ir; dx = (w - dw) / 2; } else { dh = w / ir; dy = (h - dh) / 2; }
+        } else {
+          // fit centered ticket rip
+          const tw = Math.min(w * 0.62, h * 0.72 * ir);
+          dw = tw; dh = tw / ir; dx = (w - dw) / 2; dy = (h - dh) / 2;
+        }
+        fxCtx.drawImage(img, dx, dy, dw, dh);
+      };
+
+      const playSequence = (name, count, fps = 24, mode = 'cover', keepLast = false) => new Promise(resolve => {
+        if (reduced) { resolve(); return; }
+        const frames = loadSeq(name, count);
+        fxCanvas.classList.add('active');
+        let idx = 0;
+        const stepMs = 1000 / fps;
+        let last = performance.now();
+        const loop = (now) => {
+          if (now - last >= stepMs) {
+            drawSeqFrame(frames[idx], mode);
+            idx++;
+            last = now;
+          }
+          if (idx < count) requestAnimationFrame(loop);
+          else {
+            if (!keepLast) {
+              fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+              fxCanvas.classList.remove('active');
+            }
+            resolve();
+          }
+        };
+        drawSeqFrame(frames[0], mode);
+        requestAnimationFrame(loop);
+      });
+
+      /* ── 5. Curtain Entrance & Act Switching ────────────────────────── */
+      const closedCurtain = document.getElementById('curtain-closed');
+      const ticketBtn = document.getElementById('ticket-btn');
+      const ticketCue = document.getElementById('ticket-cue');
+      const silenceModal = document.getElementById('silence-modal');
+      const ctrlBack = document.getElementById('ctrl-back');
+      const ctrlPage = document.getElementById('ctrl-page');
+      const act2Nav = document.getElementById('act2-nav');
+      const pageNumEl = document.getElementById('page-num');
+      const navEl = document.getElementById('nav');
+      const menuBtn = document.getElementById('ctrl-menu');
+
+      let entered = false;
+      let currentAct = 1;
+      let transitioning = false;
+
+      const setNavOpen = (open) => {
+        navEl.classList.toggle('open', open);
+        navEl.setAttribute('aria-hidden', String(!open));
+        menuBtn.setAttribute('aria-expanded', String(open));
+        menuBtn.textContent = open ? 'close' : 'menu';
+        if (open) playPaper(0.18);
+      };
+      menuBtn.addEventListener('click', () => setNavOpen(!navEl.classList.contains('open')));
+      ctrlPage.addEventListener('click', () => setNavOpen(!navEl.classList.contains('open')));
+
+      const showActDOM = (act) => {
+        currentAct = act;
+        document.querySelectorAll('.act').forEach(s => s.classList.toggle('active', Number(s.dataset.act) === act));
+        pageNumEl.textContent = String(act);
+        document.querySelectorAll('#nav-pages [data-goto]').forEach(b => {
+          const n = Number(b.dataset.goto);
+          const isCur = n === act;
+          b.classList.toggle('current', isCur);
+          const label = b.textContent.replace(/^(?:->\s*)?(?:\d+\.\s*)?/, '');
+          b.textContent = isCur ? `-> ${n}. ${label}` : `${n}. ${label}`;
+        });
+        if (act2Nav) act2Nav.classList.toggle('ctrl-hidden', !entered || act !== 2);
+        if (act === 3) resizeSketchCanvas();
+      };
+
+      const switchAct = async (targetAct) => {
+        if (transitioning) return;
+        setNavOpen(false);
+        if (!entered) {
+          showActDOM(targetAct);
+          openStageFromModal();
+          return;
+        }
+        if (targetAct === currentAct) return;
+        transitioning = true;
+        playPaper(0.32);
+        await playSequence('closing', 10, 22, 'cover', true);
+        showActDOM(targetAct);
+        await playSequence('opening', 12, 22, 'cover', false);
+        transitioning = false;
+      };
+
+      const revealControls = () => {
+        [ctrlBack, soundBtn, fontBtn, ctrlPage].forEach(el => el.classList.remove('ctrl-hidden'));
+        if (act2Nav) act2Nav.classList.toggle('ctrl-hidden', currentAct !== 2);
+      };
+
+      const openStageFromModal = async () => {
+        silenceModal.classList.remove('open');
+        entered = true;
+        revealControls();
+        closedCurtain.classList.add('hidden');
+        ticketBtn.classList.add('hidden');
+        ticketCue.classList.add('hidden');
+        playPaper(0.45);
+        await playSequence('opening', 12, 22, 'cover', false);
+      };
+
+      ticketBtn.addEventListener('click', async () => {
+        if (transitioning) return;
+        transitioning = true;
+        ticketBtn.classList.add('hidden');
+        ticketCue.classList.add('hidden');
+        await playSequence('ripping', 21, 24, 'contain', false);
+        silenceModal.classList.add('open');
+        document.getElementById('enter-sound-on').focus();
+        transitioning = false;
+      });
+
+      document.getElementById('enter-sound-on').addEventListener('click', () => { setSound(true); playClick(); openStageFromModal(); });
+      document.getElementById('enter-sound-off').addEventListener('click', () => { setSound(false); openStageFromModal(); });
+
+      document.getElementById('enter-gallery-btn').addEventListener('click', () => switchAct(2));
+      document.getElementById('jump-sketch-btn').addEventListener('click', () => switchAct(3));
+      document.getElementById('act1-featured-btn').addEventListener('click', () => openLightbox(0));
+      document.getElementById('replay-curtain-btn').addEventListener('click', async () => {
+        if (transitioning) return;
+        transitioning = true;
+        setNavOpen(false);
+        playPaper(0.32);
+        await playSequence('closing', 10, 22, 'cover', false);
+        closedCurtain.classList.remove('hidden');
+        ticketBtn.classList.remove('hidden');
+        ticketCue.classList.remove('hidden');
+        [ctrlBack, soundBtn, fontBtn, ctrlPage, act2Nav].forEach(el => el.classList.add('ctrl-hidden'));
+        entered = false;
+        showActDOM(1);
+        transitioning = false;
+      });
+
+      document.querySelectorAll('[data-goto]').forEach(el => {
+        el.addEventListener('click', () => switchAct(Number(el.dataset.goto)));
+      });
+
+      /* ── 6. Inventory (4 dashed slots in valance Menu) ──────────────── */
+      let inventory = [];
+      try { inventory = JSON.parse(localStorage.getItem(STORAGE_INV) || '[]').slice(0, 4); } catch {}
+      const saveInv = () => {
+        try { localStorage.setItem(STORAGE_INV, JSON.stringify(inventory)); } catch {}
+      };
+      const invGrid = document.getElementById('inventory-grid');
+      const invCount = document.getElementById('inv-count');
+      const renderInventory = () => {
+        invCount.textContent = String(inventory.length);
+        invGrid.innerHTML = Array.from({ length: 4 }, (_, i) => {
+          const item = inventory[i];
+          if (!item) return `<div class="dash-box thin inv-slot"><span class="inv-empty">empty</span></div>`;
+          const safeTitle = item.title.replace(/"/g, '&quot;');
+          return `<div class="dash-box thin inv-slot">
+            <img src="${item.src}" alt="${safeTitle}" data-inv-idx="${i}">
+            <span class="inv-tag">${item.title}</span>
+            <button type="button" class="inv-rm" data-inv-rm="${i}" aria-label="Remove ${safeTitle}">&times;</button>
+          </div>`;
+        }).join('');
+      };
+      renderInventory();
+      invGrid.addEventListener('click', e => {
+        const rm = e.target.closest('[data-inv-rm]');
+        if (rm) {
+          inventory.splice(Number(rm.dataset.invRm), 1);
+          saveInv(); renderInventory(); playClick();
+          return;
+        }
+        const img = e.target.closest('[data-inv-idx]');
+        if (img) {
+          const it = inventory[Number(img.dataset.invIdx)];
+          if (it && it.workIdx !== undefined) { setNavOpen(false); openLightbox(it.workIdx); }
+        }
+      });
+
+      const addToInventory = (entry) => {
+        if (entry.key && inventory.some(x => x.key === entry.key)) return 'already';
+        if (inventory.length >= 4) inventory.shift();
+        inventory.push(entry);
+        saveInv();
+        renderInventory();
+        return 'added';
+      };
+
+      /* ── 7. Act 2: Infinite Popsicle-Stick Marquee Gallery ──────────── */
+      const track = document.getElementById('marquee-track');
+      const viewport = document.getElementById('marquee-viewport');
+      const staggerCls = ['stagger-a', 'stagger-b', 'stagger-c'];
+      const buildStickCard = (w, i) => `
+        <button type="button" class="stick-art ${staggerCls[i % 3]}" data-work-idx="${w.idx}" aria-label="Inspect ${w.title.replace(/"/g, '&quot;')}">
+          <img class="stick-wood" src="assets/sketchbook/stage/popsicle.webp" alt="">
+          <div class="ornate-frame ${w.shape}">
+            <img class="frame-bg" src="${w.frame}" alt="">
+            <img class="art-img" src="${w.src}" alt="${w.title.replace(/"/g, '&quot;')}" loading="lazy">
+          </div>
+          <span class="stick-caption solid-box">${w.title}</span>
+        </button>`;
+      // Duplicate list once for seamless -50% marquee loop
+      track.innerHTML = WORKS.map(buildStickCard).join('') + WORKS.map((w, i) => buildStickCard(w, i + WORKS.length)).join('');
+      track.addEventListener('click', e => {
+        const card = e.target.closest('[data-work-idx]');
+        if (card) { playClick(); openLightbox(Number(card.dataset.workIdx)); }
+      });
+
+      const mqToggle = document.getElementById('mq-toggle');
+      let mqPaused = false;
+      mqToggle.addEventListener('click', () => {
+        mqPaused = !mqPaused;
+        track.classList.toggle('paused', mqPaused);
+        mqToggle.textContent = mqPaused ? 'Play' : 'Pause';
+        mqToggle.setAttribute('aria-pressed', String(mqPaused));
+        playClick();
+      });
+      document.getElementById('mq-prev').addEventListener('click', () => { viewport.scrollBy({ left: -340, behavior: 'smooth' }); playClick(); });
+      document.getElementById('mq-next').addEventListener('click', () => { viewport.scrollBy({ left: 340, behavior: 'smooth' }); playClick(); });
+
+      /* ── 8. Lightbox Viewer ─────────────────────────────────────────── */
+      const lb = document.getElementById('lightbox');
+      const lbImg = document.getElementById('lb-img');
+      const lbCat = document.getElementById('lb-cat');
+      const lbTitle = document.getElementById('lb-title');
+      const lbDesc = document.getElementById('lb-desc');
+      const lbMeta = document.getElementById('lb-meta');
+      const lbLink = document.getElementById('lb-link');
+      const lbCollect = document.getElementById('lb-collect');
+      let lbIdx = 0;
+
+      const renderLightbox = () => {
+        const w = WORKS[lbIdx]; if (!w) return;
+        lbImg.src = w.src; lbImg.alt = w.title;
+        lbCat.textContent = w.cat;
+        lbTitle.textContent = w.title;
+        lbDesc.textContent = w.desc;
+        lbMeta.textContent = `${w.via || 'Sharvin Archive'} · Frame ${lbIdx + 1} / ${WORKS.length}`;
+        lbLink.href = w.url;
+        const collected = inventory.some(x => x.key === w.key);
+        lbCollect.textContent = collected ? 'In Inventory' : 'Collect stamp';
+      };
+      const openLightbox = (idx) => {
+        lbIdx = (idx + WORKS.length) % WORKS.length;
+        renderLightbox();
+        lb.classList.add('open');
+        document.getElementById('lb-close').focus();
+      };
+      const closeLightbox = () => lb.classList.remove('open');
+      document.getElementById('lb-close').addEventListener('click', closeLightbox);
+      lb.addEventListener('click', e => { if (e.target === lb) closeLightbox(); });
+      document.getElementById('lb-prev').addEventListener('click', () => { lbIdx = (lbIdx - 1 + WORKS.length) % WORKS.length; renderLightbox(); playClick(); });
+      document.getElementById('lb-next').addEventListener('click', () => { lbIdx = (lbIdx + 1) % WORKS.length; renderLightbox(); playClick(); });
+      lbCollect.addEventListener('click', () => {
+        const w = WORKS[lbIdx];
+        addToInventory({ key: w.key, title: w.title, src: w.src, workIdx: w.idx });
+        lbCollect.textContent = 'Stamped in Menu!';
+        playPaper(0.2);
+      });
+
+      /* ── 9. Act 3: Live Graphite & Charcoal Sketchbook Canvas ───────── */
+      const skPaper = document.getElementById('sketch-paper');
+      const skCanvas = document.getElementById('sketch-canvas');
+      const skHint = document.getElementById('sketch-hint');
+      const skStatus = document.getElementById('sketch-status');
+      const skCtx = skCanvas.getContext('2d');
+      let skTool = 'pencil';
+      let skSize = 5;
+      let drawing = false;
+      let lastPt = null;
+      let history = [];
+
+      const TOOLS = {
+        pencil:   { color: 'rgba(42, 41, 38, 0.72)', widthMul: 1, grain: true },
+        charcoal: { color: 'rgba(18, 17, 15, 0.42)', widthMul: 2.8, grain: true },
+        crayon:   { color: 'rgba(196, 50, 43, 0.65)', widthMul: 2.1, grain: true },
+        ink:      { color: 'rgba(26, 56, 130, 0.92)', widthMul: 1.35, grain: false },
+        eraser:   { color: '#fcfaf5', widthMul: 4.5, grain: false }
+      };
+
+      function resizeSketchCanvas() {
+        const r = skPaper.getBoundingClientRect();
+        if (r.width < 10 || r.height < 10) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.round(r.width * dpr);
+        const h = Math.round(r.height * dpr);
+        if (skCanvas.width === w && skCanvas.height === h) return;
+        let snap = null;
+        if (skCanvas.width > 0 && skCanvas.height > 0) snap = skCanvas.toDataURL();
+        skCanvas.width = w; skCanvas.height = h;
+        skCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (snap) {
+          const img = new Image();
+          img.onload = () => skCtx.drawImage(img, 0, 0, r.width, r.height);
+          img.src = snap;
+        }
+      }
+      window.addEventListener('resize', () => { if (currentAct === 3) resizeSketchCanvas(); }, { passive: true });
+
+      const getPt = (e) => {
+        const r = skCanvas.getBoundingClientRect();
+        return { x: e.clientX - r.left, y: e.clientY - r.top };
+      };
+      const pushHistory = () => {
+        try {
+          history.push(skCanvas.toDataURL('image/png'));
+          if (history.length > 18) history.shift();
+        } catch {}
+      };
+      const strokeSeg = (a, b) => {
+        const cfg = TOOLS[skTool];
+        skCtx.save();
+        skCtx.lineCap = 'round';
+        skCtx.lineJoin = 'round';
+        skCtx.strokeStyle = cfg.color;
+        skCtx.lineWidth = skSize * cfg.widthMul;
+        skCtx.globalCompositeOperation = skTool === 'eraser' ? 'destination-out' : 'source-over';
+        skCtx.beginPath();
+        skCtx.moveTo(a.x, a.y);
+        skCtx.lineTo(b.x, b.y);
+        skCtx.stroke();
+        if (cfg.grain && skTool !== 'eraser') {
+          const dist = Math.hypot(b.x - a.x, b.y - a.y);
+          const steps = Math.max(1, Math.floor(dist / 2));
+          skCtx.fillStyle = cfg.color;
+          for (let i = 0; i < steps; i++) {
+            const t = i / steps;
+            const gx = a.x + (b.x - a.x) * t + (Math.random() - 0.5) * skSize * cfg.widthMul * 0.9;
+            const gy = a.y + (b.y - a.y) * t + (Math.random() - 0.5) * skSize * cfg.widthMul * 0.9;
+            skCtx.fillRect(gx, gy, 1.5, 1.5);
+          }
+        }
+        skCtx.restore();
+      };
+
+      skCanvas.addEventListener('pointerdown', e => {
+        resizeSketchCanvas();
+        pushHistory();
+        drawing = true;
+        skHint.classList.add('hidden');
+        lastPt = getPt(e);
+        strokeSeg(lastPt, { x: lastPt.x + 0.1, y: lastPt.y + 0.1 });
+        try { skCanvas.setPointerCapture(e.pointerId); } catch {}
+      });
+      skCanvas.addEventListener('pointermove', e => {
+        if (!drawing || !lastPt) return;
+        const pt = getPt(e);
+        strokeSeg(lastPt, pt);
+        lastPt = pt;
+      });
+      const stopDraw = () => { drawing = false; lastPt = null; };
+      skCanvas.addEventListener('pointerup', stopDraw);
+      skCanvas.addEventListener('pointercancel', stopDraw);
+
+      document.querySelectorAll('[data-tool]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          skTool = btn.dataset.tool;
+          document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('active', b === btn));
+          playClick();
+        });
+      });
+      document.querySelectorAll('[data-size]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          skSize = Number(btn.dataset.size);
+          document.querySelectorAll('[data-size]').forEach(b => b.classList.toggle('active', b === btn));
+          playClick();
+        });
+      });
+      document.getElementById('sk-undo').addEventListener('click', () => {
+        const prev = history.pop();
+        const r = skPaper.getBoundingClientRect();
+        skCtx.clearRect(0, 0, r.width, r.height);
+        if (prev) {
+          const img = new Image();
+          img.onload = () => skCtx.drawImage(img, 0, 0, r.width, r.height);
+          img.src = prev;
+        } else {
+          skHint.classList.remove('hidden');
+        }
+        playClick();
+      });
+      document.getElementById('sk-clear').addEventListener('click', () => {
+        pushHistory();
+        const r = skPaper.getBoundingClientRect();
+        skCtx.clearRect(0, 0, r.width, r.height);
+        skHint.classList.remove('hidden');
+        skStatus.textContent = 'Sheet cleared.';
+        playPaper(0.18);
+      });
+      document.getElementById('sk-save').addEventListener('click', () => {
+        const out = document.createElement('canvas');
+        out.width = skCanvas.width || 800; out.height = skCanvas.height || 480;
+        const ox = out.getContext('2d');
+        ox.fillStyle = '#fcfaf5'; ox.fillRect(0, 0, out.width, out.height);
+        ox.drawImage(skCanvas, 0, 0);
+        const a = document.createElement('a');
+        a.download = 'sharvin-sketchbook.png';
+        a.href = out.toDataURL('image/png');
+        a.click();
+        skStatus.textContent = 'Saved sharvin-sketchbook.png';
+        playClick();
+      });
+      document.getElementById('sk-pin').addEventListener('click', () => {
+        const out = document.createElement('canvas');
+        out.width = 240; out.height = 180;
+        const ox = out.getContext('2d');
+        ox.fillStyle = '#fcfaf5'; ox.fillRect(0, 0, 240, 180);
+        ox.drawImage(skCanvas, 0, 0, 240, 180);
+        addToInventory({ key: `sketch-${Date.now()}`, title: 'My Sketch', src: out.toDataURL('image/jpeg', 0.86) });
+        skStatus.textContent = 'Pinned into Menu → Inventory!';
+        playPaper(0.22);
+      });
+
+      /* ── 10. Keyboard Navigation ────────────────────────────────────── */
+      window.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          if (lb.classList.contains('open')) closeLightbox();
+          else if (navEl.classList.contains('open')) setNavOpen(false);
+          else if (silenceModal.classList.contains('open')) openStageFromModal();
+        } else if (lb.classList.contains('open')) {
+          if (e.key === 'ArrowRight') { lbIdx = (lbIdx + 1) % WORKS.length; renderLightbox(); }
+          if (e.key === 'ArrowLeft') { lbIdx = (lbIdx - 1 + WORKS.length) % WORKS.length; renderLightbox(); }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
